@@ -173,7 +173,7 @@ export default function AdminDashboard() {
           <button className="theme-toggle-btn" onClick={() => setIsDarkMode(!isDarkMode)}>
             {isDarkMode ? '\u2600\uFE0F Light Mode' : '\uD83C\uDF19 Dark Mode'}
           </button>
-          <button className="btn-logout-sidebar" onClick={() => { localStorage.removeItem('admin_token'); window.location.href = '/'; }} style={{ marginTop: '10px', padding: '10px', backgroundColor: '#e74c3c', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer', width: '100%' }}>
+          <button className="btn-logout-sidebar" onClick={() => { localStorage.removeItem('admin_token'); window.location.href = '/'; }} style={{ marginTop: '12px', padding: '12px', backgroundColor: '#ef4444', color: 'white', border: 'none', borderRadius: '0.5rem', cursor: 'pointer', width: '100%', fontSize: '1rem', fontWeight: '600', boxShadow: '0 4px 6px rgba(239,68,68,0.2)', transition: 'all 0.2s' }}>
             {'\uD83D\uDEAA'} Log Out
           </button>
         </div>
@@ -276,7 +276,7 @@ export default function AdminDashboard() {
 
               {/* MANUAL CREATION / EDIT FORM */}
               {showCreateForm && (
-                <form className="create-stage-form" onSubmit={handleCreateStage} style={{backgroundColor: 'var(--bg-lighter)', padding: '20px', borderRadius: '8px', marginBottom: '20px', border: '1px solid var(--border-color)'}}>
+                <form className="create-stage-form" onSubmit={handleCreateStage} style={{backgroundColor: 'var(--content-bg)', padding: '20px', borderRadius: '8px', marginBottom: '20px', border: '1px solid var(--border-color)'}}>
                   <h3>{isEditing ? `Edit Stage ${newStage.stage_number}` : 'Create a New Stage & Quizzes'}</h3>
                   
                   <div className="form-row-admin">
@@ -304,7 +304,7 @@ export default function AdminDashboard() {
                   <h4>Quizzes for this Stage</h4>
 
                   {newStage.questions.map((q, index) => (
-                    <div key={index} style={{border: '1px solid var(--border-color)', padding: '15px', marginBottom: '15px', borderRadius: '5px', backgroundColor: 'var(--bg-card)'}}>
+                    <div key={index} style={{border: '1px solid var(--border-color)', padding: '15px', marginBottom: '15px', borderRadius: '5px', backgroundColor: 'var(--card-bg)'}}>
                       <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
                         <h5>Question {index + 1}</h5>
                         {newStage.questions.length > 1 && (
@@ -337,7 +337,7 @@ export default function AdminDashboard() {
                       </div>
                       <div className="form-group">
                         <label>Correct Option</label>
-                        <select value={q.correct_option} onChange={(e) => handleQuestionChange(index, 'correct_option', e.target.value)} required style={{width: '100%', padding: '10px', backgroundColor: 'var(--bg-color)', color: 'var(--text-color)', border: '1px solid var(--border-color)'}}>
+                        <select value={q.correct_option} onChange={(e) => handleQuestionChange(index, 'correct_option', e.target.value)} required style={{width: '100%', padding: '10px', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', border: '1px solid var(--border-color)'}}>
                           <option value="A">Option A</option>
                           <option value="B">Option B</option>
                           <option value="C">Option C</option>
@@ -360,8 +360,8 @@ export default function AdminDashboard() {
                 {stages.length > 0 ? stages.map((stage) => (
                   <div key={stage.id} className="stage-card" style={{position: 'relative'}}>
                     <div style={{position: 'absolute', top: '15px', right: '15px', display: 'flex', gap: '5px'}}>
-                      <button onClick={() => handleEditStage(stage)} style={{backgroundColor: '#3498db', color: 'white', border: 'none', padding: '5px 10px', borderRadius: '3px', cursor: 'pointer', fontSize: '12px'}}>Edit</button>
-                      <button onClick={() => handleDeleteStage(stage.id)} style={{backgroundColor: '#e74c3c', color: 'white', border: 'none', padding: '5px 10px', borderRadius: '3px', cursor: 'pointer', fontSize: '12px'}}>Delete</button>
+                      <button onClick={() => handleEditStage(stage)} style={{backgroundColor: '#3b82f6', color: 'white', border: 'none', padding: '6px 12px', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: '600', transition: 'all 0.2s', boxShadow: '0 2px 4px rgba(59,130,246,0.3)'}}>Edit</button>
+                      <button onClick={() => handleDeleteStage(stage.id)} style={{backgroundColor: '#ef4444', color: 'white', border: 'none', padding: '6px 12px', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: '600', transition: 'all 0.2s', boxShadow: '0 2px 4px rgba(239,68,68,0.3)'}}>Delete</button>
                     </div>
                     <div className="stage-header" style={{paddingRight: '100px'}}>
                       <h3>Stage {stage.stage_number}</h3>

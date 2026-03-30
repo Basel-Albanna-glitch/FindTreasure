@@ -59,42 +59,7 @@ export default function StudentDashboard() {
     }
   };
 
-  // Start QR Camera
-  const startScanner = async () => {
-    setIsScanning(true);
-    try {
-      const videoInputDevices = await codeReader.current.listVideoInputDevices();
-      const selectedDeviceId = videoInputDevices[0]?.deviceId;
-      
-      if (!selectedDeviceId) {
-        setMessage('No camera found!');
-        setIsScanning(false);
-        return;
-      }
-
-      codeReader.current.decodeFromVideoDevice(selectedDeviceId, videoRef.current, (result, err) => {
-        if (result) {
-          const scannedText = result.getText();
-          if (scannedText === stageData.qr_secret) {
-            // Unlocked!
-            stopScanner();
-            setIsUnlocked(true);
-            setMessage('');
-          } else {
-            setMessage('❌ Invalid QR Code for this stage!');
-          }
-        }
-      });
-    } catch (err) {
-      setMessage('Failed to start camera.');
-      setIsScanning(false);
-    }
-  };
-
-  const stopScanner = () => {
-    codeReader.current.reset();
-    setIsScanning(false);
-  };
+  
 
   const handleSubmitAnswer = async (e) => {
     e.preventDefault();
@@ -228,24 +193,7 @@ export default function StudentDashboard() {
               </div>
 
               {/* QR SCAN BLOCKER */}
-              {!isUnlocked ? (
-                <div className="qr-lock-screen">
-                  <h3>🔒 Stage Locked</h3>
-                  <p>You must find the physical location of Stage {stageData.stage_number} and scan its QR code to reveal the story and quiz.</p>
-                  
-                  {isScanning ? (
-                    <div className="scanner-container">
-                      <video ref={videoRef} className="qr-video"></video>
-                      <button className="btn-secondary" onClick={stopScanner}>Cancel Scan</button>
-                    </div>
-                  ) : (
-                    <button className="btn-primary" onClick={startScanner}>📷 Scan Location QR Code</button>
-                  )}
-                  {message && <div className="error-message">{message}</div>}
-                </div>
-              ) : (
-                <>
-                  <div className="info-box">
+              <div className="info-box">
                     <h3>📖 The Lore</h3>
                     <p>{stageData.information_text}</p>
                   </div>
@@ -278,8 +226,7 @@ export default function StudentDashboard() {
                   </form>
                   {message && <div className="error-message">{message}</div>}
                 </div>
-              </>
-              )}
+              
             </div>
           ) : (
             <div className="clue-reveal-card">

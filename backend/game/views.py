@@ -68,7 +68,7 @@ class StudentPlayView(APIView):
             return Response({"error": "Student not found"}, status=404)
 
         progress, created = StudentProgress.objects.get_or_create(student=student)
-        if created and not progress.current_stage and not progress.completed_all:
+        if not progress.current_stage and not progress.completed_all:
             first_stage = Stage.objects.filter(stage_number=1).first()
             progress.current_stage = first_stage
             progress.save()
@@ -134,40 +134,47 @@ class StudentPlayView(APIView):
         if not questions.exists():
             return Response({"error": "No questions for this stage yet!"}, status=400)
             
-        # Check all answers
-        correct = True
+        # Evaluate all answers
+        correct_count = 0
+        wrong_count = 0
         for q in questions:
             user_answer = answers.get(str(q.id))
-            if user_answer != q.correct_option:
-                correct = False
-                break
-                
-        if correct:
-            clue = stage.next_location_clue
-            points_awarded = 10 * questions.count()
-            progress.points += points_awarded
-            
-            next_stage = Stage.objects.filter(stage_number__gt=stage.stage_number).order_by('stage_number').first()
-            if next_stage:
-                progress.current_stage = next_stage
-                progress.save()
-                return Response({
-                    "correct": True, 
-                    "clue": clue,
-                    "points_awarded": points_awarded,
-                    "total_points": progress.points,
-                    "message": f"Correct! +{points_awarded} Points. Here is your clue to the next location."
-                })
+            if user_answer == q.correct_option:
+                correct_count += 1
             else:
-                progress.completed_all = True
-                progress.current_stage = None
-                progress.save()
-                return Response({
-                    "correct": True, 
-                    "clue": clue,
-                    "points_awarded": points_awarded,
-                    "total_points": progress.points,
-                    "message": f"Correct! +{points_awarded} Points. You've found the final treasure! You won the game!"
-                })
+                wrong_count += 1
+                
+        # Award 10 points for correct. Wrong answers get 0 points.
+        points_awarded = (correct_count * 10)
+        
+        progress.points += points_awarded
+        clue = stage.next_location_clue
+        
+        if wrong_count == 0:
+            msg_prefix = f"Perfect! +{points_awarded} Points."
         else:
-            return Response({"correct": False, "message": "One or more answers are incorrect! Try again."})
+            msg_prefix = f"You got {correct_count} right and {wrong_count} wrong. Earned {points_awarded} Points."
+            
+        next_stage = Stage.objects.filter(stage_number__gt=stage.stage_number).order_by('stage_number').first()
+        
+        if next_stage:
+            progress.current_stage = next_stage
+            progress.save()
+            return Response({
+                "correct": True, 
+                "clue": clue,
+                "points_awarded": points_awarded,
+                "total_points": progress.points,
+                "message": f"{msg_prefix} Here is your clue to the next location."
+            })
+        else:
+            progress.completed_all = True
+            progress.current_stage = None
+            progress.save()
+            return Response({
+                "correct": True, 
+                "clue": clue,
+                "points_awarded": points_awarded,
+                "total_points": progress.points,
+                "message": f"{msg_prefix} You've found the final treasure! You won the game!"
+            })
